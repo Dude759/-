@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Дашборд — Склад Мастерской</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-warehouse"></i>
+                <span>Склад Мастерской</span>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item active">
+                <i class="fas fa-home"></i> <span>Дашборд</span>
+            </a>
+            <a href="materials.html" class="nav-item">
+                <i class="fas fa-box"></i> <span>Материалы</span>
+            </a>
+            <a href="requests.html" class="nav-item">
+                <i class="fas fa-clipboard-list"></i> <span>Заявки</span>
+            </a>
+            <a href="receipts.html" class="nav-item">
+                <i class="fas fa-file-invoice"></i> <span>Приход</span>
+            </a>
+            <a href="help.html" class="nav-item">
+                <i class="fas fa-question-circle"></i> <span>Справка</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+        <header class="header">
+            <div></div>
+            <a href="#" class="user-menu" onclick="auth.logout(); return false;">
+                <div class="user-avatar" id="userInitials"></div>
+                <span id="userName"></span>
+            </a>
+        </header>
+
+        <div class="page-content">
+            <h1 class="page-title">Дашборд</h1>
+            <div class="dashboard-grid" id="widgets"></div>
+        </div>
+    </main>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/utils.js"></script>
+<script>
+    auth.requireAuth();
+    document.getElementById('userName').textContent = warehouseData.currentUser.name;
+    document.getElementById('userInitials').textContent = auth.userInitials();
+
+    const critical = warehouseData.materials.filter(m => m.stock <= m.minStock).length;
+    const pending = warehouseData.requests.filter(r => r.status === 'Отправлено').length;
+    const total = warehouseData.materials.length;
+
+    document.getElementById('widgets').innerHTML = `
+      <div class="widget widget-warning">
+        <div class="widget-header">
+          <div class="widget-title">Критические остатки</div>
+          <div class="widget-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        </div>
+        <div class="widget-value">${critical}</div>
+        <div class="widget-label">материалов ниже минимума</div>
+      </div>
+      <div class="widget widget-primary">
+        <div class="widget-header">
+          <div class="widget-title">Необработанные заявки</div>
+          <div class="widget-icon"><i class="fas fa-clipboard-list"></i></div>
+        </div>
+        <div class="widget-value">${pending}</div>
+        <div class="widget-label">заявок ждут обработки</div>
+      </div>
+      <div class="widget widget-success">
+        <div class="widget-header">
+          <div class="widget-title">Всего материалов</div>
+          <div class="widget-icon"><i class="fas fa-boxes"></i></div>
+        </div>
+        <div class="widget-value">${total}</div>
+        <div class="widget-label">единиц в каталоге</div>
+      </div>
+    `;
+</script>
+</body>
+</html>

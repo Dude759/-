@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Новый приход — Склад Мастерской</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-warehouse"></i>
+                <span>Склад Мастерской</span>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <i class="fas fa-home"></i> <span>Дашборд</span>
+            </a>
+            <a href="materials.html" class="nav-item">
+                <i class="fas fa-box"></i> <span>Материалы</span>
+            </a>
+            <a href="requests.html" class="nav-item">
+                <i class="fas fa-clipboard-list"></i> <span>Заявки</span>
+            </a>
+            <a href="receipts.html" class="nav-item">
+                <i class="fas fa-file-invoice"></i> <span>Приход</span>
+            </a>
+            <a href="help.html" class="nav-item">
+                <i class="fas fa-question-circle"></i> <span>Справка</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <div></div>
+            <a href="#" class="user-menu" onclick="auth.logout(); return false;">
+                <div class="user-avatar" id="userInitials"></div>
+                <span id="userName"></span>
+            </a>
+        </header>
+
+        <div class="page-content">
+            <h1 class="page-title">Новый приход</h1>
+            <div style="background: white; border-radius: 0.75rem; padding: 1.5rem; box-shadow: var(--shadow);">
+                <form id="newReceiptForm">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                        <div class="form-group">
+                            <label class="form-label">Поставщик *</label>
+                            <select id="supplier" class="form-control" required>
+                                <option value="">Выберите поставщика</option>
+                                <!-- filled by JS -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Дата</label>
+                            <input type="date" id="date" class="form-control" value="">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Номер накладной *</label>
+                            <input type="text" id="number" class="form-control" placeholder="Например: Н-001" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Позиции прихода</label>
+                        <div id="itemsContainer"></div>
+                        <button type="button" id="addItemBtn" class="btn btn-primary" style="width: auto; padding: 0.5rem 1rem; margin-top: 0.5rem;">
+                            <i class="fas fa-plus"></i> Добавить позицию
+                        </button>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button type="button" class="btn btn-primary" style="background: var(--gray-300); color: var(--dark);" onclick="window.location.href='receipts.html'">
+                            Отмена
+                        </button>
+                        <button type="submit" class="btn btn-primary">Провести приход</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/utils.js"></script>
+<script>
+    auth.requireAuth();
+    document.getElementById('userName').textContent = warehouseData.currentUser.name;
+    document.getElementById('userInitials').textContent = auth.userInitials();
+
+    // Set today's date as default
+    document.getElementById('date').valueAsDate = new Date();
+
+    // Fill supplier dropdown
+    const supplierSelect = document.getElementById('supplier');
+    warehouseData.suppliers.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        supplierSelect.appendChild(opt);
+    });
+
+    // Create item row
+    function createItemRow() {
+        const div = document.createElement('div');
+        div.style.display = 'flex';
+        div.style.gap = '0.5rem';
+        div.style.marginBottom = '0.5rem';
+
+        const materialSelect = document.createElement('select');
+        materialSelect.className = 'form-control';
+        materialSelect.style.flex = '2';
+        materialSelect.innerHTML = '<option value="">Выберите материал</option>';
+        warehouseData.materials.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = m.name;
+            materialSelect.appendChild(opt);
+        });
+
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'number';
+        qtyInput.className = 'form-control';
+        qtyInput.placeholder = 'Кол-во';
+        qtyInput.min = '1';
+        qtyInput.style.flex = '1';
+        qtyInput.value = '1';
+
+        const priceInput = document.createElement('input');
+        priceInput.type = 'number';
+        priceInput.className = 'form-control';
+        priceInput.placeholder = 'Цена';
+        priceInput.min = '0';
+        priceInput.step = '0.01';
+        priceInput.style.flex = '1';
+        priceInput.value = '0';
+
+        div.appendChild(materialSelect);
+        div.appendChild(qtyInput);
+        div.appendChild(priceInput);
+        return div;
+    }
+
+    const container = document.getElementById('itemsContainer');
+    container.appendChild(createItemRow());
+
+    document.getElementById('addItemBtn').addEventListener('click', () => {
+        container.appendChild(createItemRow());
+    });
+
+    document.getElementById('newReceiptForm').addEventListener('submit', e => {
+        e.preventDefault();
+
+        const supplier = document.getElementById('supplier').value.trim();
+        const number = document.getElementById('number').value.trim();
+        if (!supplier || !number) {
+            showAlert(document.querySelector('.page-content'), 'Укажите поставщика и номер накладной');
+            return;
+        }
+
+        const items = [];
+        const rows = container.querySelectorAll('div[style*="flex"]');
+        rows.forEach(row => {
+            const matSel = row.querySelector('select');
+            const qtyInp = row.querySelector('input[type="number"]:nth-of-type(1)');
+            const prcInp = row.querySelector('input[type="number"]:nth-of-type(2)');
+            if (matSel.value && qtyInp.value && parseFloat(qtyInp.value) > 0) {
+                items.push({
+                    materialId: parseInt(matSel.value),
+                    quantity: parseInt(qtyInp.value),
+                    price: parseFloat(prcInp.value) || 0
+                });
+            }
+        });
+
+        if (items.length === 0) {
+            showAlert(document.querySelector('.page-content'), 'Добавьте хотя бы одну позицию с количеством > 0');
+            return;
+        }
+
+        const receipt = {
+            id: Math.max(...warehouseData.receipts.map(r => r.id), 0) + 1,
+            supplier,
+            number,
+            date: document.getElementById('date').value,
+            items,
+            status: 'Проведен'
+        };
+
+        warehouseData.receipts.push(receipt);
+
+        // Update stock
+        items.forEach(item => {
+            const mat = warehouseData.materials.find(m => m.id === item.materialId);
+            if (mat) mat.stock += item.quantity;
+        });
+
+        saveData();
+        window.location.href = 'receipts.html';
+    });
+</script>
+</body>
+</html>

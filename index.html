@@ -3,14 +3,46 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Склад Мастерской - Полноценный сервис</title>
+    <title>Вход — Склад Мастерской</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-<div id="app"></div>
+<div class="login-container">
+    <div class="login-form">
+        <div class="logo">
+            <i class="fas fa-warehouse"></i>
+            <span>Склад Мастерской</span>
+        </div>
+        <h2 style="text-align: center; margin-bottom: 0.5rem; font-weight: 700;">Вход в систему</h2>
+        <p style="text-align: center; color: var(--gray-400); margin-bottom: 1.5rem;">Введите учетные данные</p>
+        <form id="loginForm">
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="email" class="form-control" placeholder="user@example.com" required />
+            </div>
+            <div class="form-group">
+                <label class="form-label">Пароль</label>
+                <input type="password" id="password" class="form-control" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Войти</button>
+        </form>
+    </div>
+</div>
 
-<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-<script type="module" src="js/app.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script>
+    document.getElementById('loginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        if (auth.login(email, password)) {
+            window.location.href = 'dashboard.html';
+        } else {
+            showAlert(document.querySelector('.login-form'), 'Заполните все поля');
+        }
+    });
+</script>
 </body>
 </html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Справка — Склад Мастерской</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-warehouse"></i>
+                <span>Склад Мастерской</span>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <i class="fas fa-home"></i> <span>Дашборд</span>
+            </a>
+            <a href="materials.html" class="nav-item">
+                <i class="fas fa-box"></i> <span>Материалы</span>
+            </a>
+            <a href="requests.html" class="nav-item">
+                <i class="fas fa-clipboard-list"></i> <span>Заявки</span>
+            </a>
+            <a href="receipts.html" class="nav-item">
+                <i class="fas fa-file-invoice"></i> <span>Приход</span>
+            </a>
+            <a href="help.html" class="nav-item active">
+                <i class="fas fa-question-circle"></i> <span>Справка</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <div></div>
+            <a href="#" class="user-menu" onclick="auth.logout(); return false;">
+                <div class="user-avatar" id="userInitials"></div>
+                <span id="userName"></span>
+            </a>
+        </header>
+
+        <div class="page-content">
+            <h1 class="page-title">Справка</h1>
+            <div style="background: white; border-radius: 0.75rem; padding: 1.5rem; box-shadow: var(--shadow);">
+                <h2 style="font-size: 1.25rem; margin-bottom: 1rem; color: var(--dark);">Часто задаваемые вопросы</h2>
+                <div style="margin-bottom: 1rem;">
+                    <h3 style="font-weight: 600; margin-bottom: 0.5rem;">Как создать заявку?</h3>
+                    <p style="color: var(--gray-400);">Перейдите в раздел "Заявки" и нажмите кнопку "Новая заявка". Заполните необходимые поля и отправьте заявку на рассмотрение кладовщику.</p>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <h3 style="font-weight: 600; margin-bottom: 0.5rem;">Что делать, если не находит материал?</h3>
+                    <p style="color: var(--gray-400);">Проверьте правильность написания названия или артикула. Если материал отсутствует в каталоге, обратитесь к администратору для добавления нового материала.</p>
+                </div>
+                <div>
+                    <h3 style="font-weight: 600; margin-bottom: 0.5rem;">Как исправить ошибку в проведенном документе?</h3>
+                    <p style="color: var(--gray-400);">Проведенные документы нельзя редактировать напрямую. Обратитесь к администратору для создания корректирующего документа.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script>
+    auth.requireAuth();
+    document.getElementById('userName').textContent = warehouseData.currentUser.name;
+    document.getElementById('userInitials').textContent = auth.userInitials();
+</script>
+</body>
+</html>
